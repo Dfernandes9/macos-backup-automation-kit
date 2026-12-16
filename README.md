@@ -46,3 +46,7 @@ launchctl kickstart -k gui/$(id -u)/com.macos.backupautomation
 
 ---  
 This automation kit combines traditional Time Machine backups with consolidation of iCloud Drive and iOS backups. It's direct, simple and ready for future expansion. 
+
+## Forense WhatsApp (iOS)
+
+Kit de extração e recuperação do `ChatStorage.sqlite` a partir de backups iPhone: [`forensics/whatsapp/`](forensics/whatsapp/README.md).
