@@ -1,48 +1,116 @@
-# macOS Backup Automation Kit  
+# macOS Backup Automation Kit
 
-## QuickStart  
-1. Clone this repository:  
+Automacao completa de backup: Time Machine, iCloud, iMazing, SSD Externo, sincronizacao de nuvem (OneDrive, Google Drive, Dropbox) e email.
+
+## Arquitetura
+
+```
+Mac local → SSD Externo (cofre primario)
+         → Time Machine (versionamento)
+         → iMazing (iOS devices)
+
+iCloud Drive → OneDrive (espelho via rclone)
+            → Google Drive (espelho via rclone)
+
+SSD Externo/Acervo → Dropbox (midia em circulacao via rclone)
+
+Email (Gmail, Hotmail, fernandes.host) → Maildir local → SSD
+```
+
+## Scripts
+
+| Script                 | Funcao                                            |
+|------------------------|---------------------------------------------------|
+| `run_backup.sh`        | Orquestrador mestre — executa todos os modulos    |
+| `time_machine_backup.sh` | Configura e dispara Time Machine               |
+| `icloud_consolidate.sh`  | Consolida iCloud Drive para backup local        |
+| `imazing_backup.sh`   | Backup de iOS via iMazing CLI                     |
+| `ssd_backup.sh`       | Estrutura e sincroniza para SSD Externo           |
+| `cloud_sync.sh`       | Sincronizacao rclone: OneDrive, GDrive, Dropbox   |
+| `email_backup.sh`     | Backup de email via mbsync + guia Takeout/Outlook |
+| `dedup_check.sh`      | Verificacao de duplicatas por SHA-256             |
+| `verify_backup.sh`    | Verificacao de integridade de todos os destinos   |
+
+## QuickStart
+
 ```bash
+# 1. Clonar e configurar
 git clone https://github.com/Dfernandes9/macos-backup-automation-kit.git
 cd macos-backup-automation-kit
-```  
-2. Copy the sample configuration file and edit it:  
-```bash
 cp config.sample.json config.json
 nano config.json
-```  
-3. Make scripts executable:  
-```bash
-chmod +x time_machine_backup.sh icloud_consolidate.sh imazing_backup.sh verify_backup.sh run_backup.sh
-```  
-4. Run the backup pipeline:  
-```bash
-./run_backup.sh config.json
-```  
-- `time_machine_backup.sh` uses `tmutil` to enable Time Machine and start a backup.  
-- `icloud_consolidate.sh` consolidates iCloud Drive to a local directory using rsync.  
-- `imazing_backup.sh` runs iMazing CLI backups for connected devices.  
-- `verify_backup.sh` checks that the backups exist.  
 
-## Scheduling Backups with launchd  
-1. Edit `com.macos.backupautomation.plist` to set the correct paths and copy it to `~/Library/LaunchAgents/`.  
-2. Load the agent:  
+# 2. Tornar executavel
+chmod +x *.sh
+
+# 3. Executar tudo (modo simulacao por padrao)
+./run_backup.sh config.json
+
+# 4. Executar modulos individuais
+./run_backup.sh config.json local    # Time Machine + iCloud + iMazing
+./run_backup.sh config.json cloud    # rclone sync
+./run_backup.sh config.json email    # backup de email
+./run_backup.sh config.json ssd      # SSD Externo
+./run_backup.sh config.json verify   # verificacao
+
+# 5. Executar de verdade (sem simulacao)
+DRY_RUN=0 ./run_backup.sh config.json
+
+# 6. Verificar duplicatas
+./dedup_check.sh /Volumes/SSD\ Externo/Acervo
+```
+
+## Configuracao
+
+Editar `config.json` (baseado em `config.sample.json`):
+
+| Campo                   | Descricao                                |
+|-------------------------|------------------------------------------|
+| `time_machine_destination` | Volume de destino do Time Machine     |
+| `icloud_backup_dest`    | Destino local do backup iCloud           |
+| `imazing_backup_dir`    | Diretorio de backups iMazing             |
+| `ssd_externo_mount`     | Ponto de montagem do SSD Externo         |
+| `rclone_remotes`        | Nomes dos remotes rclone configurados    |
+| `email_backup_dir`      | Destino do backup de email               |
+| `free_space_target_gb`  | Meta de espaco livre no disco interno    |
+
+## SSD Externo — Estrutura de 4 Pilares
+
+```
+SSD Externo/
+  Backups/          TimeMachine/, iMazing/, Snapshots/
+  Acervo/           Fotos/, Videos/, Documentos/, Musica/
+  Ingestao/         area de entrada para triagem
+  _Sistema/         Journal/, Checksums/
+  _QUARENTENA/      arquivos movidos (nunca apagados por scripts)
+```
+
+## Regras
+
+1. **DRY_RUN=1 por padrao** — tudo simula antes de executar
+2. **Nada e apagado** — scripts movem para _QUARENTENA
+3. **Journal reversivel** — toda operacao gera log
+4. **Deduplicacao por SHA-256** — merge em pasta unica
+5. **Nao separar por maquina** — um acervo so
+6. **Credenciais no Keychain** — nunca no codigo
+
+## Dependencias
+
+- macOS (Tahoe ou superior)
+- python3 (incluido no macOS)
+- [rclone](https://rclone.org/) — `brew install rclone` (para sync de nuvem)
+- [isync/mbsync](https://isync.sourceforge.io/) — `brew install isync` (para email)
+- [iMazing CLI](https://imazing.com/cli) (para backup iOS)
+
+## Scheduling (launchd)
+
+Editar `com.macos.backupautomation.plist` e copiar para `~/Library/LaunchAgents/`:
+
 ```bash
 launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.macos.backupautomation.plist
 launchctl kickstart -k gui/$(id -u)/com.macos.backupautomation
-```  
+```
 
-## Troubleshooting  
-- **Time Machine:** ensure the destination volume is writable and has enough space.  
-- **iCloud consolidation:** only downloaded files are copied. Make sure the files are local in Finder before running.  
-- **iMazing CLI not found:** install iMazing and ensure the CLI is in your PATH.  
-- **Permissions:** use `chmod +x` on scripts; ensure you have read/write access to backup destinations.  
-- **launchd not running:** use `launchctl list | grep backupautomation` to see status and reload the agent if necessary.  
+## Projetos Relacionados
 
-## Rollback / Restore  
-- Use Time Machine UI or Finder to restore files from your Time Machine backups.  
-- To restore iCloud data, copy files from the iCloud backup destination back to `~/Library/Mobile Documents/com~apple~CloudDocs`.  
-- To restore iMazing backups, open iMazing and restore from the specified backup directory.  
-
----  
-This automation kit combines traditional Time Machine backups with consolidation of iCloud Drive and iOS backups. It's direct, simple and ready for future expansion. 
+- [Mac-iCloud-Developer-System](https://github.com/Dfernandes9/Mac-iCloud-Developer-System) — arquitetura e scripts de sincronizacao do ecossistema de nuvem

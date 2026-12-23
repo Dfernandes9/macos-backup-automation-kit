@@ -1,11 +1,19 @@
 {
-  "time_machine_destination": "/Volumes/BackupDrive",
+  "time_machine_destination": "/Volumes/SSD Externo/Backups/TimeMachine",
   "time_machine_exclude_paths": [
     "~/Downloads",
     "~/Movies"
   ],
-  "icloud_backup_dest": "/Volumes/BackupDrive/iCloud_Backup",
+  "icloud_backup_dest": "/Volumes/SSD Externo/Backups/iCloud",
   "icloud_source_dir": "~/Library/Mobile Documents/com~apple~CloudDocs",
-  "imazing_backup_dir": "/Volumes/BackupDrive/iMazing_Backups",
-  "device_udids": ["<UDID1>", "<UDID2>"]
+  "imazing_backup_dir": "/Volumes/SSD Externo/Backups/iMazing",
+  "device_udids": ["<UDID1>"],
+  "ssd_externo_mount": "/Volumes/SSD Externo",
+  "rclone_remotes": {
+    "onedrive": "onedrive",
+    "gdrive": "gdrive",
+    "dropbox": "dropbox"
+  },
+  "email_backup_dir": "~/Mail-Backup",
+  "free_space_target_gb": 30
 }
