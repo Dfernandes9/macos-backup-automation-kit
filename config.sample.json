@@ -15,5 +15,8 @@
     "dropbox": "dropbox"
   },
   "email_backup_dir": "~/Mail-Backup",
-  "free_space_target_gb": 30
+  "free_space_target_gb": 30,
+  "dropbox_media_path": "00_ACERVO_MIDIA",
+  "hash_index_path": "~/_Sistema/Inventario/hash-index-acervo.txt",
+  "google_takeout_staging": "~/_Sistema/Ingestao"
 }

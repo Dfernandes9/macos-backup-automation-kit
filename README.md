@@ -73,6 +73,9 @@ Editar `config.json` (baseado em `config.sample.json`):
 | `rclone_remotes`        | Nomes dos remotes rclone configurados    |
 | `email_backup_dir`      | Destino do backup de email               |
 | `free_space_target_gb`  | Meta de espaco livre no disco interno    |
+| `dropbox_media_path`    | Pasta raiz de midia no Dropbox           |
+| `hash_index_path`       | Indice SHA-256 do acervo (para dedup)    |
+| `google_takeout_staging`| Pasta de staging do Google Takeout        |
 
 ## SSD Externo — Estrutura de 4 Pilares
 
