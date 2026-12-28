@@ -117,3 +117,7 @@ launchctl kickstart -k gui/$(id -u)/com.macos.backupautomation
 ## Projetos Relacionados
 
 - [Mac-iCloud-Developer-System](https://github.com/Dfernandes9/Mac-iCloud-Developer-System) — arquitetura e scripts de sincronizacao do ecossistema de nuvem
+
+## Forense WhatsApp (iOS)
+
+Kit de extração e recuperação do `ChatStorage.sqlite` a partir de backups iPhone: [`forensics/whatsapp/`](forensics/whatsapp/README.md).
